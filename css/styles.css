@@ -127,9 +127,7 @@ main button:focus-visible {
 
 .delete-button:hover,
 .delete-button:focus-visible {
-    background:focus-visible {
-        background-color: #fee2e2;
-    }
+    background-color: #fee2e2;
 }
 
 #task-list .delete-button:hover,
@@ -143,4 +141,135 @@ main button:focus-visible {
   color: #111827;
   border: none;
   box-shadow: none;
+}
+main[hidden] {
+  display: none;
+}
+
+.year-calendar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px 24px;
+}
+
+.calendar-month {
+    min-width: 0;
+}
+
+.calendar-month h3 {
+    margin: 0 0 6px;
+    padding: 4px 6px;
+    color: #ffffff;
+    background-color: #d0002a;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    justify-items: center;
+    align-items: center;
+    gap: 2px 0;
+}
+
+.calendar-weekday,
+.calendar-empty,
+#year-calendar .calendar-day,
+#mini-calendar .calendar-day {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+}
+
+.calendar-weekday {
+    font-size: 12px;
+    line-height: 1;
+}
+
+.calendar-weekend {
+    color: #d0002a;
+}
+
+#year-calendar .calendar-day,
+#mini-calendar .calendar-day {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--color-texto);
+    background-color: transparent;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1;
+}
+
+#year-calendar .calendar-day:hover,
+#year-calendar .calendar-day:focus-visible,
+#mini-calendar .calendar-day:hover,
+#mini-calendar .calendar-day:focus-visible {
+    background-color: #f3e4e7;
+}
+
+#year-calendar .calendar-day.has-tasks,
+#mini-calendar .calendar-day.has-tasks {
+    color: #ffffff;
+    background-color: #d0002a;
+    font-weight: 700;
+}
+
+#year-calendar .calendar-day.has-tasks:hover,
+#year-calendar .calendar-day.has-tasks:focus-visible,
+#mini-calendar .calendar-day.has-tasks:hover,
+#mini-calendar .calendar-day.has-tasks:focus-visible {
+    background-color: #a80022;
+}
+
+#mini-calendar .calendar-month h3 {
+    font-size: 12px;
+}
+
+#mini-calendar .calendar-weekday,
+#mini-calendar .calendar-empty,
+#mini-calendar .calendar-day {
+    width: 26px;
+    height: 26px;
+}
+
+#mini-calendar-tasks {
+    min-height: 1.5em;
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+#selected-day-date {
+    margin-top: 24px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+#selected-day-tasks {
+    padding-left: 20px;
+}
+
+@media (max-width: 1050px) {
+    .year-calendar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .year-calendar {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    .calendar-month {
+        max-width: 360px;
+        width: 100%;
+        margin-inline: auto;
+    }
 }

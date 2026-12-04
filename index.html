@@ -14,8 +14,8 @@
 
     <nav aria-label="Navegacion Principal">
         <ul>
-            <li><a href="#inicio">Inicio</a></li>
-            <li><a href="#calendario">Calendario</a></li>
+            <li><a href="#inicio" data-view="home">Inicio</a></li>
+            <li><a href="#calendario" data-view="calendar">Calendario</a></li>
         </ul>
     </nav>
 
@@ -33,6 +33,8 @@
                     placeholder="Ej.:Limpiar el cuarto"
                     required
                     >
+                    <label for="task-date">Fecha de la tarea</label>
+                    <input type="date" id="task-date" name="date">
                     <button type="submit">Añadir Tarea</button>
                 </form>
             </section>
@@ -44,8 +46,10 @@
             <ul id="task-list" aria-label="Lista de tareas"></ul>
         </section>
 
-        <section id="calendario" aria-labelledby="calendario-titulo">
+        <section id="calendar-preview" aria-labelledby="calendario-titulo">
             <h2 id="calendario-titulo">Calendario</h2>
+            <div id="mini-calendar"></div>
+            <p id="mini-calendar-tasks" aria-live="polite">Selecciona un día para ver sus tareas.</p>
         </section>
 
         <section aria-labelledby="estadísticas-titulo">
@@ -69,6 +73,16 @@
             <h2 id="recordatorios-titulo">Recordatorios</h2>
         </section>
     </main>
+    <main id="calendario" hidden>
+  <section aria-labelledby="annual-calendar-title">
+    <h2 id="annual-calendar-title">Calendario anual</h2>
+    <div id="year-calendar" class="year-calendar"></div>
+    <p id="selected-day-date" aria-live="polite">
+      Selecciona un día para consultar sus tareas.
+    </p>
+    <ul id="selected-day-tasks" aria-label="Tareas del día"></ul>
+  </section>
+</main>
     <script src="js/app.js"></script>
 </body>
 </html>
