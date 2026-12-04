@@ -1,0 +1,146 @@
+:root {
+    --color-principal: #6E00FF;
+    --color-fondo: #f3f4f6;
+    --color-superficie: #ffffff;
+    --color-texto: #1f3937;
+    --color-borde: #d1d5db;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--color-texto);
+    background-color: var(--color-fondo);
+
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 190px minmax(0,1fr);
+    grid-template-rows:  auto 1fr;
+    grid-template-areas: 
+    "cabecera cabecera"
+    "navegacion contenido";
+}
+
+header {
+    grid-area: cabecera;
+    padding: 24px 32px;
+    color: white;
+    background-color: var(--color-principal);
+}
+
+nav {
+    grid-area: navegacion;
+    padding: 24px 16px;
+    background-color: var(--color-superficie);
+    border-right: 1px solid var(--color-borde);
+}
+
+nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+nav a {
+    display: block;
+    padding: 12px;
+    color: var(--color-texto);
+    text-decoration: none;
+    border-radius: 8px;
+}
+nav a:hover,
+nav a:focus-visible {
+    background-color: var(--color-fondo);
+}
+
+main {
+    grid-area: contenido;
+    padding: 32px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    grid-area: contenido;
+    padding: 32px;
+}
+
+main > section {
+    padding: 24px;
+    background-color: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: 12px;
+}
+
+main > section:first-child {
+    grid-column: 1 / -1;
+}
+
+main h2 {
+    margin-top: 0;
+}
+main button {
+    margin: 8px 8px 0 0;
+    padding: 12px 16px;
+    color: white;
+    background-color: var(--color-principal);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+main button:hover,
+main button:focus-visible {
+    background-color: #3730a3;
+}
+
+@media (max-width: 700px) {
+    body {
+        grid-template-columns:  1fr;
+        grid-template-rows: auto auto 1fr;
+        grid-template-areas: 
+        "cabecera"
+        "navegacion"
+        "contenido";
+    }
+
+    nav {
+        padding: 8px 12px;
+        border-right: none;
+        border-bottom: 1px solid var(--color-borde);
+    }
+    nav ul {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    main {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+}
+.delete-button {
+    background-color: transparent;
+    color: #b91c1c;
+    border: none;
+}
+
+.delete-button:hover,
+.delete-button:focus-visible {
+    background:focus-visible {
+        background-color: #fee2e2;
+    }
+}
+
+#task-list .delete-button:hover,
+#task-list .delete-button:focus-visible {
+    background-color: transparent;
+}
+#task-list .edit-button,
+#task-list .edit-button:hover,
+#task-list .edit-button:focus-visible {
+  background-color: transparent;
+  color: #111827;
+  border: none;
+  box-shadow: none;
+}

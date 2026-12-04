@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <h1>Bienvenido a TaskFlow</h1>
+        <p>Organiza, Planifica y Aprovecha Tu Tiempo</p>
+    </header>
+
+    <nav aria-label="Navegacion Principal">
+        <ul>
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#calendario">Calendario</a></li>
+        </ul>
+    </nav>
+
+    <main id="inicio">
+        <section aria-labelledby="acciones-titulo">
+            <section aria-labelledby="nueva-tarea-titulo">
+                <h2 id="nueva-tarea-titulo">Nueva Tarea</h2>
+
+                <form id="task-form">
+                    <label for="task-input">Descripcion de la tarea</label>
+                    <input
+                    type="text"
+                    id="task-input"
+                    name="description"
+                    placeholder="Ej.:Limpiar el cuarto"
+                    required
+                    >
+                    <button type="submit">Añadir Tarea</button>
+                </form>
+            </section>
+            <h2 id="acciones-titulo">Mis Tareas</h2>
+            <button type="button" data-filter="all">Todas</button>
+            <button type="button" data-filter="completed">Completadas</button>
+            <button type="button" data-filter="pending">Sin Completar</button>
+            <button type="button" id="edit-mode-button">Modificar Tareas</button>
+            <ul id="task-list" aria-label="Lista de tareas"></ul>
+        </section>
+
+        <section id="calendario" aria-labelledby="calendario-titulo">
+            <h2 id="calendario-titulo">Calendario</h2>
+        </section>
+
+        <section aria-labelledby="estadísticas-titulo">
+            <h2 id="estadísticas-titulo">Estadísticas</h2>
+            <dl>
+                <dt>Total de tareas</dt>
+                <dd id="total-count">0</dd>
+
+                <dt>Pendientes</dt>
+                <dd id="pending-count">0</dd>
+
+                <dt>Completadas</dt>
+                <dd id="completed-count">0</dd>
+
+                <dt>Progreso</dt>
+                <dd id="progress-count">0%</dd>
+            </dl>
+        </section>
+
+        <section aria-labelledby="recordatorios-titulo">
+            <h2 id="recordatorios-titulo">Recordatorios</h2>
+        </section>
+    </main>
+    <script src="js/app.js"></script>
+</body>
+</html>
