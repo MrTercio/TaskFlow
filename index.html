@@ -35,6 +35,12 @@
                     >
                     <label for="task-date">Fecha de la tarea</label>
                     <input type="date" id="task-date" name="date">
+                    <label for="task-priority">Prioridad</label>
+                    <select id="task-priority" name="priority">
+                        <option value="baja">Baja</option>
+                        <option value="media" selected>Media</option>
+                        <option value="alta">Alta</option>
+                    </select>
                     <button type="submit">Añadir Tarea</button>
                 </form>
             </section>
@@ -71,6 +77,7 @@
 
         <section aria-labelledby="recordatorios-titulo">
             <h2 id="recordatorios-titulo">Recordatorios</h2>
+            <ul id="reminders-list" aria-live="polite"></ul>
         </section>
     </main>
     <main id="calendario" hidden>

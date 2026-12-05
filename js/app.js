@@ -1,6 +1,7 @@
 const form = document.querySelector("#task-form");
 const input = document.querySelector("#task-input");
 const dateInput = document.querySelector("#task-date");
+const priorityInput = document.querySelector("#task-priority");
 const list = document.querySelector("#task-list");
 const editModeButton = document.querySelector("#edit-mode-button");
 const homePage = document.querySelector("#inicio");
@@ -15,6 +16,7 @@ const totalCount = document.querySelector("#total-count");
 const pendingCount = document.querySelector("#pending-count");
 const completedCount = document.querySelector("#completed-count");
 const progressCount = document.querySelector("#progress-count");
+const remindersList = document.querySelector("#reminders-list");
 const filterButtons = document.querySelectorAll("[data-filter]");
 let currentFilter = "all";
 let isEditMode = false;
@@ -141,6 +143,47 @@ function renderCalendars() {
         renderMonth(yearCalendar, year, monthIndex);
     }
 }
+
+function renderReminders() {
+    remindersList.replaceChildren();
+
+    const pendingWithDate = tasks
+        .filter((task) => !task.completed && task.date)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+    if (pendingWithDate.length === 0) {
+        const message = document.createElement("li");
+        message.textContent = "No tienes recordatorios pendientes.";
+        remindersList.append(message);
+        return;
+    }
+
+    const today = new Date();
+    const todayKey = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    for (const task of pendingWithDate) {
+        const item = document.createElement("li");
+        const date = new Date(`${task.date}T12:00:00`);
+        const formattedDate = date.toLocaleDateString("es-ES", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+
+        item.textContent = `${formattedDate}: ${task.description}`;
+
+        if (task.date < todayKey) {
+            item.classList.add("reminder-overdue");
+        }
+
+        remindersList.append(item);
+    }
+}
+
 function updateStats() {
     const total = tasks.length;
     const completed = tasks.filter((task) => task.completed).length;
@@ -182,7 +225,11 @@ checkbox.addEventListener("change", function () {
 
 const label = document.createElement("label");
 label.append(checkbox, ` ${task.description}`);
-item.append(label);
+const priorityBadge = document.createElement("span");
+const priority = task.priority || "media";
+priorityBadge.classList.add("task-priority", `priority-${priority}`);
+priorityBadge.textContent = `Prioridad ${priority}`;
+item.append(label, priorityBadge);
 if (isEditMode) {
     const editButton = document.createElement("button");
     editButton.type = "button";
@@ -222,6 +269,7 @@ item.append(deleteButton);
         list.append(item)
     }
     updateStats();
+    renderReminders();
 }
 renderTasks();
 filterButtons.forEach((button) => {
@@ -260,6 +308,7 @@ form.addEventListener("submit", function (event) {
         id: crypto.randomUUID(),
         description: description,
         date: dateInput.value,
+        priority: priorityInput.value,
         completed: false
     };
     tasks.push(task);
