@@ -4,92 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaskFlow</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/tailwind.css">
 </head>
-<body>
-    <header>
-        <h1>Bienvenido a TaskFlow</h1>
-        <p>Organiza, Planifica y Aprovecha Tu Tiempo</p>
+<body class="m-0 grid min-h-screen grid-cols-[190px_minmax(0,1fr)] grid-rows-[auto_1fr] bg-[#f3f4f6] text-[#1f3937] [font-family:Arial,sans-serif] max-[700px]:grid-cols-1 max-[700px]:grid-rows-[auto_auto_1fr]">
+    <header class="col-span-full row-start-1 bg-[#6E00FF] px-8 py-6 text-white">
+        <h1 class="mt-6 mb-4 text-[32px] leading-[1.2] font-bold underline underline-offset-1">Bienvenido a TaskFlow</h1>
+        <p class="mb-0">Organiza, Planifica y Aprovecha Tu Tiempo</p>
     </header>
 
-    <nav aria-label="Navegacion Principal">
-        <ul>
-            <li><a href="#inicio" data-view="home">Inicio</a></li>
-            <li><a href="#calendario" data-view="calendar">Calendario</a></li>
+    <nav class="col-start-1 row-start-2 border-r border-[#d1d5db] bg-white px-4 py-6 max-[700px]:border-r-0 max-[700px]:border-b max-[700px]:px-3 max-[700px]:py-2" aria-label="Navegacion Principal">
+        <ul class="max-[700px]:flex max-[700px]:flex-wrap max-[700px]:gap-2">
+            <li><a class="block rounded-lg px-3 py-3 text-[#1f3937] hover:bg-[#f3f4f6] focus-visible:bg-[#f3f4f6]" href="#inicio" data-view="home">Inicio</a></li>
+            <li><a class="block rounded-lg px-3 py-3 text-[#1f3937] hover:bg-[#f3f4f6] focus-visible:bg-[#f3f4f6]" href="#calendario" data-view="calendar">Calendario</a></li>
         </ul>
     </nav>
 
-    <main id="inicio">
-        <section aria-labelledby="acciones-titulo">
+    <main id="inicio" class="col-start-2 row-start-2 grid grid-cols-2 gap-6 p-8 max-[700px]:col-start-1 max-[700px]:row-start-3 max-[700px]:grid-cols-1 max-[700px]:p-[18px]">
+        <section class="col-span-full rounded-xl border border-[#d1d5db] bg-white p-6" aria-labelledby="acciones-titulo">
             <section aria-labelledby="nueva-tarea-titulo">
-                <h2 id="nueva-tarea-titulo">Nueva Tarea</h2>
+                <h2 class="mb-4 text-2xl font-bold" id="nueva-tarea-titulo">Nueva Tarea</h2>
 
-                <form id="task-form">
-                    <label for="task-input">Descripcion de la tarea</label>
+                <form id="task-form" class="flex flex-wrap items-end gap-2">
+                    <label class="mr-2 font-medium" for="task-input">Descripcion de la tarea</label>
                     <input
                     type="text"
                     id="task-input"
                     name="description"
                     placeholder="Ej.:Limpiar el cuarto"
+                    class="rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[#1f3937] focus-visible:outline-2 focus-visible:outline-[#6e00ff]"
                     required
                     >
-                    <label for="task-date">Fecha de la tarea</label>
-                    <input type="date" id="task-date" name="date">
-                    <label for="task-priority">Prioridad</label>
-                    <select id="task-priority" name="priority">
+                    <label class="mr-2 font-medium" for="task-date">Fecha de la tarea</label>
+                    <input class="rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[#1f3937] focus-visible:outline-2 focus-visible:outline-[#6e00ff]" type="date" id="task-date" name="date">
+                    <label class="mr-2 font-medium" for="task-priority">Prioridad</label>
+                    <select class="rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[#1f3937] focus-visible:outline-2 focus-visible:outline-[#6e00ff]" id="task-priority" name="priority">
                         <option value="baja">Baja</option>
                         <option value="media" selected>Media</option>
                         <option value="alta">Alta</option>
                     </select>
-                    <button type="submit">Añadir Tarea</button>
+                    <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="submit">Añadir Tarea</button>
                 </form>
             </section>
-            <h2 id="acciones-titulo">Mis Tareas</h2>
-            <button type="button" data-filter="all">Todas</button>
-            <button type="button" data-filter="completed">Completadas</button>
-            <button type="button" data-filter="pending">Sin Completar</button>
-            <button type="button" id="edit-mode-button">Modificar Tareas</button>
-            <ul id="task-list" aria-label="Lista de tareas"></ul>
+            <h2 class="mb-4 text-2xl font-bold" id="acciones-titulo">Mis Tareas</h2>
+            <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="button" data-filter="all">Todas</button>
+            <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="button" data-filter="completed">Completadas</button>
+            <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="button" data-filter="pending">Sin Completar</button>
+            <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="button" id="edit-mode-button">Modificar Tareas</button>
+            <ul id="task-list" class="list-disc space-y-2 pl-5" aria-label="Lista de tareas"></ul>
         </section>
 
-        <section id="calendar-preview" aria-labelledby="calendario-titulo">
-            <h2 id="calendario-titulo">Calendario</h2>
+        <section class="rounded-xl border border-[#d1d5db] bg-white p-6" id="calendar-preview" aria-labelledby="calendario-titulo">
+            <h2 class="mb-4 text-2xl font-bold" id="calendario-titulo">Calendario</h2>
             <div id="mini-calendar"></div>
-            <p id="mini-calendar-tasks" aria-live="polite">Selecciona un día para ver sus tareas.</p>
+            <p class="mb-0 min-h-[1.5em] text-sm" id="mini-calendar-tasks" aria-live="polite">Selecciona un día para ver sus tareas.</p>
         </section>
 
-        <section aria-labelledby="estadísticas-titulo">
-            <h2 id="estadísticas-titulo">Estadísticas</h2>
+        <section class="rounded-xl border border-[#d1d5db] bg-white p-6" aria-labelledby="estadísticas-titulo">
+            <h2 class="mb-4 text-2xl font-bold" id="estadísticas-titulo">Estadísticas</h2>
             <dl>
                 <dt>Total de tareas</dt>
-                <dd id="total-count">0</dd>
+                <dd class="ml-10" id="total-count">0</dd>
 
                 <dt>Pendientes</dt>
-                <dd id="pending-count">0</dd>
+                <dd class="ml-10" id="pending-count">0</dd>
 
                 <dt>Completadas</dt>
-                <dd id="completed-count">0</dd>
+                <dd class="ml-10" id="completed-count">0</dd>
 
                 <dt>Progreso</dt>
-                <dd id="progress-count">0%</dd>
+                <dd class="ml-10" id="progress-count">0%</dd>
             </dl>
         </section>
 
-        <section aria-labelledby="recordatorios-titulo">
-            <h2 id="recordatorios-titulo">Recordatorios</h2>
-            <ul id="reminders-list" aria-live="polite"></ul>
+        <section class="rounded-xl border border-[#d1d5db] bg-white p-6" aria-labelledby="recordatorios-titulo">
+            <h2 class="mb-4 text-2xl font-bold" id="recordatorios-titulo">Recordatorios</h2>
+            <ul id="reminders-list" class="list-disc space-y-2 pl-5" aria-live="polite"></ul>
         </section>
     </main>
-    <main id="calendario" hidden>
-  <section aria-labelledby="annual-calendar-title">
-    <h2 id="annual-calendar-title">Calendario anual</h2>
-    <div id="year-calendar" class="year-calendar"></div>
-    <p id="selected-day-date" aria-live="polite">
-      Selecciona un día para consultar sus tareas.
-    </p>
-    <ul id="selected-day-tasks" aria-label="Tareas del día"></ul>
-  </section>
-</main>
+    <main id="calendario" class="col-start-2 row-start-2 grid grid-cols-2 gap-6 p-8 max-[700px]:col-start-1 max-[700px]:row-start-3 max-[700px]:grid-cols-1 max-[700px]:p-[18px]" hidden>
+        <section class="col-span-full rounded-xl border border-[#d1d5db] bg-white p-6" aria-labelledby="annual-calendar-title">
+            <h2 class="mb-4 text-2xl font-bold" id="annual-calendar-title">Calendario anual</h2>
+            <div id="year-calendar" class="grid grid-cols-1 gap-x-6 gap-y-[30px] min-[701px]:grid-cols-2 min-[1051px]:grid-cols-3 max-[700px]:gap-y-6"></div>
+            <p class="mt-6 font-bold capitalize" id="selected-day-date" aria-live="polite">
+                Selecciona un día para consultar sus tareas.
+            </p>
+            <ul id="selected-day-tasks" class="list-disc pl-5" aria-label="Tareas del día"></ul>
+        </section>
+    </main>
     <script src="js/app.js"></script>
 </body>
 </html>

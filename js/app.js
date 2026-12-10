@@ -31,20 +31,23 @@ const monthNames = [
 const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
 
 function renderMonth(container, year, monthIndex) {
+    const isMini = container === miniCalendar;
+    const daySize = isMini ? "size-[26px]" : "size-[30px]";
     const monthSection = document.createElement("section");
-    monthSection.className = "calendar-month";
+    monthSection.className = "min-w-0";
 
     const title = document.createElement("h3");
+    title.className = `mb-1.5 bg-[#d0002a] px-1.5 py-1 text-center font-normal uppercase text-white ${isMini ? "text-xs" : "text-sm"}`;
     title.textContent = monthNames[monthIndex];
 
     const grid = document.createElement("div");
-    grid.className = "calendar-days";
+    grid.className = "grid grid-cols-7 items-center justify-items-center gap-y-0.5";
 
     weekdays.forEach((weekdayName, index) => {
         const weekday = document.createElement("span");
-        weekday.className = "calendar-weekday";
+        weekday.className = `${daySize} grid place-items-center text-xs leading-none`;
         if (index >= 5) {
-            weekday.classList.add("calendar-weekend");
+            weekday.classList.add("text-[#d0002a]");
         }
         weekday.textContent = weekdayName;
         grid.append(weekday);
@@ -55,7 +58,7 @@ function renderMonth(container, year, monthIndex) {
 
     for (let i = 0; i < emptyDays; i++) {
         const emptyCell = document.createElement("span");
-        emptyCell.className = "calendar-empty";
+        emptyCell.className = `${daySize} grid place-items-center`;
         grid.append(emptyCell);
     }
 
@@ -66,17 +69,23 @@ function renderMonth(container, year, monthIndex) {
         const dayButton = document.createElement("button");
 
         dayButton.type = "button";
-        dayButton.className = "calendar-day";
+        dayButton.className = `${daySize} m-0 grid place-items-center rounded-full border-0 bg-transparent p-0 text-[12px] leading-none text-[#1f3937] hover:bg-[#f3e4e7] focus-visible:bg-[#f3e4e7]`;
         dayButton.textContent = day;
         const weekColumn = (emptyDays + day - 1) % 7;
         const tasksForDay = tasks.filter((task) => task.date === dateKey);
 
-        if (weekColumn >= 5) {
-            dayButton.classList.add("calendar-weekend");
+        if (weekColumn >= 5 && tasksForDay.length === 0) {
+            dayButton.classList.add("text-[#d0002a]");
         }
 
         if (tasksForDay.length > 0) {
-            dayButton.classList.add("has-tasks");
+            dayButton.classList.add(
+                "bg-[#d0002a]",
+                "font-bold",
+                "text-white",
+                "hover:bg-[#a80022]",
+                "focus-visible:bg-[#a80022]"
+            );
         }
 
         const taskCount = tasksForDay.length === 1
@@ -177,7 +186,7 @@ function renderReminders() {
         item.textContent = `${formattedDate}: ${task.description}`;
 
         if (task.date < todayKey) {
-            item.classList.add("reminder-overdue");
+            item.classList.add("font-bold", "text-[#b91c1c]");
         }
 
         remindersList.append(item);
@@ -224,17 +233,25 @@ checkbox.addEventListener("change", function () {
 });
 
 const label = document.createElement("label");
+label.className = "inline-flex items-center gap-2";
 label.append(checkbox, ` ${task.description}`);
 const priorityBadge = document.createElement("span");
-const priority = task.priority || "media";
-priorityBadge.classList.add("task-priority", `priority-${priority}`);
+const priority = ["baja", "media", "alta"].includes(task.priority)
+    ? task.priority
+    : "media";
+const priorityClasses = {
+    baja: "bg-[#dcfce7] text-[#166534]",
+    media: "bg-[#fef3c7] text-[#92400e]",
+    alta: "bg-[#fee2e2] text-[#b91c1c]"
+};
+priorityBadge.className = `ml-2 inline-block rounded-full px-2 py-1 text-xs font-bold capitalize ${priorityClasses[priority]}`;
 priorityBadge.textContent = `Prioridad ${priority}`;
 item.append(label, priorityBadge);
 if (isEditMode) {
     const editButton = document.createElement("button");
     editButton.type = "button";
     editButton.textContent = "Editar";
-    editButton.classList.add("edit-button");
+    editButton.className = "mx-2 cursor-pointer border-0 bg-transparent px-2 py-1 text-[#111827] hover:underline focus-visible:underline";
 
         editButton.addEventListener("click", function () {
         const newDescription = prompt(
@@ -256,7 +273,7 @@ if (isEditMode) {
 const deleteButton = document.createElement("button");
 deleteButton.type = "button";
 deleteButton.textContent = "Eliminar";
-deleteButton.classList.add("delete-button");
+deleteButton.className = "mx-2 cursor-pointer border-0 bg-transparent px-2 py-1 text-[#b91c1c] hover:bg-transparent focus-visible:outline-2";
 
 deleteButton.addEventListener("click", function () {
     tasks = tasks.filter((savedTask) => savedTask.id !== task.id);
