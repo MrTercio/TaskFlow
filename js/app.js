@@ -1,4 +1,5 @@
 const form = document.querySelector("#task-form");
+const taskStatus = document.querySelector("#task-status");
 const input = document.querySelector("#task-input");
 const dateInput = document.querySelector("#task-date");
 const priorityInput = document.querySelector("#task-priority");
@@ -197,9 +198,9 @@ function updateStats() {
     const total = tasks.length;
     const completed = tasks.filter((task) => task.completed).length;
     const pending = total - completed;
-    const progress =  total === 0
-    ? 0
-    : Math.round ((completed / total) * 100);
+    const progress = total === 0
+        ? 0
+        : Math.round((completed / total) * 100);
 
     totalCount.textContent = total;
     pendingCount.textContent = pending;
@@ -330,6 +331,7 @@ form.addEventListener("submit", function (event) {
     };
     tasks.push(task);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    taskStatus.textContent = `Tarea añadida: ${description}`;
     renderTasks();
     form.reset();
 })

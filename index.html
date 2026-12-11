@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TaskFlow</title>
     <link rel="stylesheet" href="css/tailwind.css">
+    <style>
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
 </head>
 <body class="m-0 grid min-h-screen grid-cols-[190px_minmax(0,1fr)] grid-rows-[auto_1fr] bg-[#f3f4f6] text-[#1f3937] [font-family:Arial,sans-serif] max-[700px]:grid-cols-1 max-[700px]:grid-rows-[auto_auto_1fr]">
     <header class="col-span-full row-start-1 bg-[#6E00FF] px-8 py-6 text-white">
@@ -44,6 +57,7 @@
                     </select>
                     <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="submit">Añadir Tarea</button>
                 </form>
+                <p class="sr-only" id="task-status" role="status" aria-live="polite"></p>
             </section>
             <h2 class="mb-4 text-2xl font-bold" id="acciones-titulo">Mis Tareas</h2>
             <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="button" data-filter="all">Todas</button>
