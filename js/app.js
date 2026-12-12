@@ -19,11 +19,95 @@ const completedCount = document.querySelector("#completed-count");
 const progressCount = document.querySelector("#progress-count");
 const remindersList = document.querySelector("#reminders-list");
 const filterButtons = document.querySelectorAll("[data-filter]");
+const taskSearchInput = document.querySelector("#task-search");
+const priorityFilterInput = document.querySelector("#priority-filter");
+const dateFilterInput = document.querySelector("#date-filter");
+const clearFiltersButton = document.querySelector("#clear-filters");
+const taskResults = document.querySelector("#task-results");
+const validPriorities = ["baja", "media", "alta"];
+const maxDescriptionLength = 120;
 let currentFilter = "all";
 let isEditMode = false;
 const STORAGE_KEY = "taskflow-tasks";
-const savedTasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-let tasks = Array.isArray(savedTasks) ? savedTasks : [];
+
+/**
+ * Carga tareas guardadas y descarta entradas que no tengan la estructura mínima.
+ * @returns {Array<{id: string, description: string, date: string, priority: string, completed: boolean}>}
+ */
+function loadTasks() {
+    try {
+        const savedTasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (!Array.isArray(savedTasks)) return [];
+
+        return savedTasks
+            .filter((task) => task && typeof task.id === "string" && typeof task.description === "string")
+            .map((task) => ({
+                id: task.id,
+                description: task.description.trim(),
+                date: typeof task.date === "string" && isValidDateKey(task.date) ? task.date : "",
+                priority: validPriorities.includes(task.priority) ? task.priority : "media",
+                completed: task.completed === true
+            }))
+            .filter((task) => task.description.length > 0);
+    } catch (error) {
+        console.error("No se pudieron cargar las tareas guardadas.", error);
+        return [];
+    }
+}
+
+/** Guarda el estado actual y anuncia si el navegador no permite almacenarlo. */
+function saveTasks() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        return true;
+    } catch (error) {
+        console.error("No se pudieron guardar las tareas.", error);
+        taskStatus.textContent = "No se pudieron guardar los cambios en este navegador.";
+        return false;
+    }
+}
+
+/** Devuelve la fecha local de hoy como YYYY-MM-DD. */
+function getTodayKey() {
+    const today = new Date();
+    return [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+}
+
+/** Comprueba que una fecha del input represente un día real del calendario. */
+function isValidDateKey(value) {
+    if (!value) return true;
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return false;
+
+    const [, year, month, day] = match.map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year
+        && date.getUTCMonth() === month - 1
+        && date.getUTCDate() === day;
+}
+
+/**
+ * Valida los campos de una tarea antes de crearla o guardar una edición.
+ * @param {string} description Descripción que se mostrará en la lista.
+ * @param {string} date Fecha opcional en formato YYYY-MM-DD.
+ * @param {string} priority Prioridad seleccionada.
+ * @returns {string|null} Mensaje de error o null si los campos son válidos.
+ */
+function validateTaskInput(description, date, priority) {
+    if (!description) return "Escribe una descripción para la tarea.";
+    if (description.length > maxDescriptionLength) {
+        return `La descripción no puede superar ${maxDescriptionLength} caracteres.`;
+    }
+    if (!validPriorities.includes(priority)) return "Selecciona una prioridad válida.";
+    if (!isValidDateKey(date)) return "Selecciona una fecha válida.";
+    return null;
+}
+
+let tasks = loadTasks();
 const monthNames = [
     "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
     "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
@@ -31,6 +115,13 @@ const monthNames = [
 
 const weekdays = ["L", "M", "X", "J", "V", "S", "D"];
 
+/**
+ * Dibuja la cuadrícula de un mes dentro del calendario indicado.
+ * @param {HTMLElement} container Elemento que recibirá el mes.
+ * @param {number} year Año que se representa.
+ * @param {number} monthIndex Mes entre 0 (enero) y 11 (diciembre).
+ * @returns {void}
+ */
 function renderMonth(container, year, monthIndex) {
     const isMini = container === miniCalendar;
     const daySize = isMini ? "size-[26px]" : "size-[30px]";
@@ -68,25 +159,18 @@ function renderMonth(container, year, monthIndex) {
     for (let day = 1; day <= daysInMonth; day++) {
         const dateKey = `${year}-${String(monthIndex + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         const dayButton = document.createElement("button");
-
-        dayButton.type = "button";
-        dayButton.className = `${daySize} m-0 grid place-items-center rounded-full border-0 bg-transparent p-0 text-[12px] leading-none text-[#1f3937] hover:bg-[#f3e4e7] focus-visible:bg-[#f3e4e7]`;
-        dayButton.textContent = day;
         const weekColumn = (emptyDays + day - 1) % 7;
         const tasksForDay = tasks.filter((task) => task.date === dateKey);
+        const hasTasks = tasksForDay.length > 0;
+        dayButton.type = "button";
+        dayButton.className = `${daySize} m-0 grid place-items-center rounded-full border-0 p-0 text-[12px] leading-none ${hasTasks
+            ? "bg-[#d0002a] font-bold text-white hover:bg-[#a80022] focus-visible:bg-[#a80022]"
+            : "bg-transparent text-[#1f3937] hover:bg-[#f3e4e7] focus-visible:bg-[#f3e4e7]"
+        }`;
+        dayButton.textContent = day;
 
-        if (weekColumn >= 5 && tasksForDay.length === 0) {
+        if (weekColumn >= 5 && !hasTasks) {
             dayButton.classList.add("text-[#d0002a]");
-        }
-
-        if (tasksForDay.length > 0) {
-            dayButton.classList.add(
-                "bg-[#d0002a]",
-                "font-bold",
-                "text-white",
-                "hover:bg-[#a80022]",
-                "focus-visible:bg-[#a80022]"
-            );
         }
 
         const taskCount = tasksForDay.length === 1
@@ -140,6 +224,7 @@ function renderMonth(container, year, monthIndex) {
     container.append(monthSection);
 }
 
+/** Actualiza el calendario del mes actual y la vista de los doce meses. */
 function renderCalendars() {
     const today = new Date();
     const year = today.getFullYear();
@@ -194,6 +279,7 @@ function renderReminders() {
     }
 }
 
+/** Actualiza los contadores de tareas y el porcentaje completado. */
 function updateStats() {
     const total = tasks.length;
     const completed = tasks.filter((task) => task.completed).length;
@@ -207,87 +293,169 @@ function updateStats() {
     completedCount.textContent = completed;
     progressCount.textContent = `${progress}%`;
 }
-function renderTasks (){
+
+/**
+ * Devuelve las tareas que cumplen todos los filtros activos.
+ * Las fechas se comparan como claves YYYY-MM-DD para conservar el orden cronológico.
+ *
+ * @param {Array<{completed: boolean, priority: string, date: string, description: string}>} taskList Tareas que se van a filtrar.
+ * @param {{status: string, priority: string, date: string, search: string}} filters Filtros de estado, prioridad, fecha y texto.
+ * @param {string} todayKey Fecha local actual en formato YYYY-MM-DD.
+ * @returns {Array<{completed: boolean, priority: string, date: string, description: string}>} Tareas que coinciden con todos los filtros.
+ */
+function filterTasks(taskList, filters, todayKey) {
+    const searchTerm = filters.search.trim().toLocaleLowerCase("es");
+
+    return taskList.filter((task) => {
+        if (filters.status === "completed" && !task.completed) return false;
+        if (filters.status === "pending" && task.completed) return false;
+        if (filters.priority !== "all" && task.priority !== filters.priority) return false;
+        if (searchTerm && !task.description.toLocaleLowerCase("es").includes(searchTerm)) return false;
+
+        if (filters.date === "today" && task.date !== todayKey) return false;
+        if (filters.date === "upcoming" && (!task.date || task.date <= todayKey)) return false;
+        if (filters.date === "overdue" && (task.completed || !task.date || task.date >= todayKey)) return false;
+        if (filters.date === "unscheduled" && task.date) return false;
+
+        return true;
+    });
+}
+
+/** Renderiza las tareas aplicando filtros de estado, prioridad, fecha y texto. */
+function renderTasks() {
     renderCalendars();
     list.replaceChildren();
-const visibleTasks = tasks.filter((task) => {
-    if (currentFilter === "completed") {
-        return task.completed;
+    const todayKey = getTodayKey();
+    const visibleTasks = filterTasks(tasks, {
+        status: currentFilter,
+        priority: priorityFilterInput.value,
+        date: dateFilterInput.value,
+        search: taskSearchInput.value
+    });
+
+    const resultLabel = visibleTasks.length === 1 ? "tarea" : "tareas";
+    taskResults.textContent = `${visibleTasks.length} ${resultLabel} mostradas.`;
+
+    if (visibleTasks.length === 0) {
+        const emptyItem = document.createElement("li");
+        emptyItem.textContent = tasks.length === 0
+            ? "Aún no tienes tareas. Añade una para empezar."
+            : "No hay tareas que coincidan con estos filtros.";
+        list.append(emptyItem);
     }
 
-    if (currentFilter === "pending") {
-        return !task.completed;
-    }
-
-    return true;
-})
     for (const task of visibleTasks) {
         const item = document.createElement("li");
         const checkbox = document.createElement("input");
-checkbox.type = "checkbox";
-checkbox.checked = task.completed;
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", function () {
+            task.completed = checkbox.checked;
+            if (!saveTasks()) {
+                task.completed = !checkbox.checked;
+                checkbox.checked = task.completed;
+                return;
+            }
+            renderTasks();
+        });
 
-checkbox.addEventListener("change", function () {
-    task.completed = checkbox.checked;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    renderTasks();
-});
+        const label = document.createElement("label");
+        label.className = "inline-flex items-center gap-2";
+        label.append(checkbox, ` ${task.description}`);
 
-const label = document.createElement("label");
-label.className = "inline-flex items-center gap-2";
-label.append(checkbox, ` ${task.description}`);
-const priorityBadge = document.createElement("span");
-const priority = ["baja", "media", "alta"].includes(task.priority)
-    ? task.priority
-    : "media";
-const priorityClasses = {
-    baja: "bg-[#dcfce7] text-[#166534]",
-    media: "bg-[#fef3c7] text-[#92400e]",
-    alta: "bg-[#fee2e2] text-[#b91c1c]"
-};
-priorityBadge.className = `ml-2 inline-block rounded-full px-2 py-1 text-xs font-bold capitalize ${priorityClasses[priority]}`;
-priorityBadge.textContent = `Prioridad ${priority}`;
-item.append(label, priorityBadge);
-if (isEditMode) {
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.textContent = "Editar";
-    editButton.className = "mx-2 cursor-pointer border-0 bg-transparent px-2 py-1 text-[#111827] hover:underline focus-visible:underline";
+        const priorityBadge = document.createElement("span");
+        const priorityClasses = {
+            baja: "bg-[#dcfce7] text-[#166534]",
+            media: "bg-[#fef3c7] text-[#92400e]",
+            alta: "bg-[#fee2e2] text-[#b91c1c]"
+        };
+        priorityBadge.className = `ml-2 inline-block rounded-full px-2 py-1 text-xs font-bold capitalize ${priorityClasses[task.priority]}`;
+        priorityBadge.textContent = `Prioridad ${task.priority}`;
+        item.append(label, priorityBadge);
 
-        editButton.addEventListener("click", function () {
-        const newDescription = prompt(
-            "Escribe la nueva descripción:",
-            task.description
-        );
+        if (isEditMode) {
+            const editButton = document.createElement("button");
+            editButton.type = "button";
+            editButton.textContent = "Editar";
+            editButton.className = "mx-2 cursor-pointer border-0 bg-transparent px-2 py-1 text-[#111827] hover:underline focus-visible:underline";
+            editButton.addEventListener("click", function () {
+                const newDescription = prompt("Escribe la nueva descripción:", task.description);
+                if (newDescription === null) return;
 
-        if (newDescription === null || newDescription.trim() === "") {
-            return;
+                const cleanedDescription = newDescription.trim();
+                const validationError = validateTaskInput(cleanedDescription, task.date, task.priority);
+                if (validationError) {
+                    taskStatus.textContent = validationError;
+                    return;
+                }
+
+                const previousDescription = task.description;
+                task.description = cleanedDescription;
+                if (!saveTasks()) {
+                    task.description = previousDescription;
+                    return;
+                }
+                taskStatus.textContent = "Tarea actualizada.";
+                renderTasks();
+            });
+            item.append(editButton);
+
+            const aiHelpButton = document.createElement("button");
+            aiHelpButton.type = "button";
+            aiHelpButton.textContent = "Ayuda IA";
+            aiHelpButton.title = "Copia una instrucción para pedir ayuda a ChatGPT o Claude";
+            aiHelpButton.className = "mx-2 cursor-pointer border-0 bg-transparent px-2 py-1 text-[#111827] hover:underline focus-visible:underline";
+            aiHelpButton.addEventListener("click", function () {
+                prepareAiEditPrompt(task);
+            });
+            item.append(aiHelpButton);
         }
 
-        task.description = newDescription.trim();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-        renderTasks();
-    });
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "Eliminar";
+        deleteButton.className = "mx-2 cursor-pointer border-0 bg-transparent px-2 py-1 text-[#b91c1c] hover:bg-transparent focus-visible:outline-2";
+        deleteButton.addEventListener("click", function () {
+            const previousTasks = tasks;
+            tasks = tasks.filter((savedTask) => savedTask.id !== task.id);
+            if (!saveTasks()) {
+                tasks = previousTasks;
+                return;
+            }
+            renderTasks();
+        });
 
-    item.append(editButton);
-}
-const deleteButton = document.createElement("button");
-deleteButton.type = "button";
-deleteButton.textContent = "Eliminar";
-deleteButton.className = "mx-2 cursor-pointer border-0 bg-transparent px-2 py-1 text-[#b91c1c] hover:bg-transparent focus-visible:outline-2";
-
-deleteButton.addEventListener("click", function () {
-    tasks = tasks.filter((savedTask) => savedTask.id !== task.id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    renderTasks();
-});
-
-item.append(deleteButton);
+        item.append(deleteButton);
         item.dataset.taskId = task.id;
-        list.append(item)
+        list.append(item);
     }
     updateStats();
     renderReminders();
+}
+
+/** Copia al portapapeles una petición que el usuario puede pegar en su asistente de IA. */
+async function prepareAiEditPrompt(task) {
+    const instruction = prompt("¿Qué te gustaría cambiar o mejorar de esta tarea?", "Hazla más clara y breve");
+    if (instruction === null || !instruction.trim()) return;
+
+    const aiPrompt = [
+        "Rol: eres un asistente de productividad que mejora la redacción de tareas sin cambiar su intención.",
+        "Ejemplos:",
+        'Petición: "Hazla más clara" | Tarea: "ordenar todo" | Resultado: "Ordenar la habitación y guardar los objetos."',
+        'Petición: "Hazla más breve" | Tarea: "acabar de hacer las lecturas que mandó el profesor de inglés" | Resultado: "Terminar las lecturas de inglés."',
+        `Tarea actual: ${task.description}`,
+        `Cambio solicitado: ${instruction.trim()}`,
+        `Devuelve solo una descripción en español de máximo ${maxDescriptionLength} caracteres. No añadas una fecha ni una prioridad.`
+    ].join("\n");
+
+    try {
+        if (!navigator.clipboard?.writeText) throw new Error("El portapapeles no está disponible.");
+        await navigator.clipboard.writeText(aiPrompt);
+        taskStatus.textContent = "Prompt copiado. Pégalo en ChatGPT o Claude y luego usa Editar para aplicar la sugerencia.";
+    } catch (error) {
+        window.prompt("Copia este prompt y pégalo en tu asistente de IA:", aiPrompt);
+        taskStatus.textContent = "Después de obtener una sugerencia, usa Editar para aplicarla.";
+    }
 }
 renderTasks();
 filterButtons.forEach((button) => {
@@ -296,6 +464,16 @@ filterButtons.forEach((button) => {
         renderTasks();
     });
 });
+taskSearchInput.addEventListener("input", renderTasks);
+priorityFilterInput.addEventListener("change", renderTasks);
+dateFilterInput.addEventListener("change", renderTasks);
+clearFiltersButton.addEventListener("click", function () {
+    taskSearchInput.value = "";
+    priorityFilterInput.value = "all";
+    dateFilterInput.value = "all";
+    currentFilter = "all";
+    renderTasks();
+});
 editModeButton.addEventListener("click", function () {
     isEditMode = !isEditMode;
     editModeButton.textContent = isEditMode
@@ -303,7 +481,7 @@ editModeButton.addEventListener("click", function () {
     : "Modificar Tareas";
 
     renderTasks();
-})
+});
 pageLinks.forEach((link) => {
     link.addEventListener("click", function (event) {
         event.preventDefault();
@@ -316,9 +494,11 @@ pageLinks.forEach((link) => {
 form.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const description =input.value.trim();
+    const description = input.value.trim();
 
-    if (description === "") {
+    const validationError = validateTaskInput(description, dateInput.value, priorityInput.value);
+    if (validationError) {
+        taskStatus.textContent = validationError;
         return;
     }
 
@@ -330,8 +510,11 @@ form.addEventListener("submit", function (event) {
         completed: false
     };
     tasks.push(task);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    if (!saveTasks()) {
+        tasks.pop();
+        return;
+    }
     taskStatus.textContent = `Tarea añadida: ${description}`;
     renderTasks();
     form.reset();
-})
+});

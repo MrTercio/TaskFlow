@@ -19,7 +19,7 @@
         }
     </style>
 </head>
-<body class="m-0 grid min-h-screen grid-cols-[190px_minmax(0,1fr)] grid-rows-[auto_1fr] bg-[#f3f4f6] text-[#1f3937] [font-family:Arial,sans-serif] max-[700px]:grid-cols-1 max-[700px]:grid-rows-[auto_auto_1fr]">
+<body class="m-0 grid min-h-screen grid-cols-[190px_minmax(0,1fr)] grid-rows-[auto_1fr] bg-[#f3f4f6] text-[#1f3937] font-[Arial,sans-serif] max-[700px]:grid-cols-1 max-[700px]:grid-rows-[auto_auto_1fr]">
     <header class="col-span-full row-start-1 bg-[#6E00FF] px-8 py-6 text-white">
         <h1 class="mt-6 mb-4 text-[32px] leading-[1.2] font-bold underline underline-offset-1">Bienvenido a TaskFlow</h1>
         <p class="mb-0">Organiza, Planifica y Aprovecha Tu Tiempo</p>
@@ -32,7 +32,7 @@
         </ul>
     </nav>
 
-    <main id="inicio" class="col-start-2 row-start-2 grid grid-cols-2 gap-6 p-8 max-[700px]:col-start-1 max-[700px]:row-start-3 max-[700px]:grid-cols-1 max-[700px]:p-[18px]">
+    <main id="inicio" class="col-start-2 row-start-2 grid grid-cols-2 gap-6 p-8 max-[700px]:col-start-1 max-[700px]:row-start-3 max-[700px]:grid-cols-1 max-[700px]:p-4.5">
         <section class="col-span-full rounded-xl border border-[#d1d5db] bg-white p-6" aria-labelledby="acciones-titulo">
             <section aria-labelledby="nueva-tarea-titulo">
                 <h2 class="mb-4 text-2xl font-bold" id="nueva-tarea-titulo">Nueva Tarea</h2>
@@ -43,7 +43,8 @@
                     type="text"
                     id="task-input"
                     name="description"
-                    placeholder="Ej.:Limpiar el cuarto"
+                    placeholder="Ej.: Limpiar el cuarto"
+                    maxlength="120"
                     class="rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[#1f3937] focus-visible:outline-2 focus-visible:outline-[#6e00ff]"
                     required
                     >
@@ -64,6 +65,39 @@
             <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="button" data-filter="completed">Completadas</button>
             <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="button" data-filter="pending">Sin Completar</button>
             <button class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]" type="button" id="edit-mode-button">Modificar Tareas</button>
+            <div class="mt-4 flex flex-wrap items-end gap-3">
+                <div class="flex flex-col gap-1">
+                    <label class="font-medium" for="task-search">Buscar tareas</label>
+                    <input class="rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[#1f3937] focus-visible:outline-2 focus-visible:outline-[#6e00ff]" id="task-search" type="search" placeholder="Buscar por descripción" autocomplete="off">
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-medium" for="priority-filter">Filtrar por prioridad</label>
+                    <select class="rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[#1f3937] focus-visible:outline-2 focus-visible:outline-[#6e00ff]" id="priority-filter">
+                        <option value="all">Todas las prioridades</option>
+                        <option value="baja">Baja</option>
+                        <option value="media">Media</option>
+                        <option value="alta">Alta</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="font-medium" for="date-filter">Filtrar por fecha</label>
+                    <select class="rounded-lg border border-[#d1d5db] bg-white px-3 py-2 text-[#1f3937] focus-visible:outline-2 focus-visible:outline-[#6e00ff]" id="date-filter">
+                        <option value="all">Todas las fechas</option>
+                        <option value="today">Hoy</option>
+                        <option value="upcoming">Próximas</option>
+                        <option value="overdue">Vencidas</option>
+                        <option value="unscheduled">Sin fecha</option>
+                    </select>
+                </div>
+                <button
+                    class="mt-2 mr-2 cursor-pointer rounded-lg border-0 bg-[#6E00FF] px-4 py-3 text-white hover:bg-[#3730a3] focus-visible:bg-[#3730a3]"
+                    type="button"
+                    id="clear-filters"
+                >
+                    Limpiar filtros
+                </button>
+            </div>
+            <p class="mt-2 text-sm" id="task-results" aria-live="polite"></p>
             <ul id="task-list" class="list-disc space-y-2 pl-5" aria-label="Lista de tareas"></ul>
         </section>
 
@@ -95,10 +129,10 @@
             <ul id="reminders-list" class="list-disc space-y-2 pl-5" aria-live="polite"></ul>
         </section>
     </main>
-    <main id="calendario" class="col-start-2 row-start-2 grid grid-cols-2 gap-6 p-8 max-[700px]:col-start-1 max-[700px]:row-start-3 max-[700px]:grid-cols-1 max-[700px]:p-[18px]" hidden>
+    <main id="calendario" class="col-start-2 row-start-2 grid grid-cols-2 gap-6 p-8 max-[700px]:col-start-1 max-[700px]:row-start-3 max-[700px]:grid-cols-1 max-[700px]:p-4.5" hidden>
         <section class="col-span-full rounded-xl border border-[#d1d5db] bg-white p-6" aria-labelledby="annual-calendar-title">
             <h2 class="mb-4 text-2xl font-bold" id="annual-calendar-title">Calendario anual</h2>
-            <div id="year-calendar" class="grid grid-cols-1 gap-x-6 gap-y-[30px] min-[701px]:grid-cols-2 min-[1051px]:grid-cols-3 max-[700px]:gap-y-6"></div>
+            <div id="year-calendar" class="grid grid-cols-1 gap-x-6 gap-y-7.5 min-[701px]:grid-cols-2 min-[1051px]:grid-cols-3 max-[700px]:gap-y-6"></div>
             <p class="mt-6 font-bold capitalize" id="selected-day-date" aria-live="polite">
                 Selecciona un día para consultar sus tareas.
             </p>
